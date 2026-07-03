@@ -244,6 +244,7 @@ export default function LoginPage() {
                   setUsername(e.target.value);
                   setError(""); // Clear error when user starts typing
                 }}
+                maxLength="30"
                 style={{
                   width: "100%",
                   padding: "10px",
@@ -281,6 +282,7 @@ export default function LoginPage() {
                     setPassword(e.target.value);
                     setError(""); // Clear error when user starts typing
                   }}
+                  maxLength="100"
                   style={{
                     width: "100%",
                     padding: "10px 40px 10px 10px",
