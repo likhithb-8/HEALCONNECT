@@ -67,7 +67,13 @@ export default function SignupPage() {
   };
 
   const handleChange = (e) => {
-    const { name, value } = e.target;
+    let { name, value } = e.target;
+
+    // Truncate age to 3 digits
+    if (name === 'age' && value.length > 3) {
+      value = value.slice(0, 3);
+    }
+
     setFormData(prev => ({
       ...prev,
       [name]: value
@@ -143,8 +149,8 @@ export default function SignupPage() {
 
     if (!formData.password) {
       newErrors.password = "Password is required";
-    } else if (formData.password.length < 6) {
-      newErrors.password = "Password must be at least 6 characters";
+    } else if (formData.password.length < 8) {
+      newErrors.password = "Password must be at least 8 characters";
     }
 
     if (!formData.confirmPassword) {
@@ -405,6 +411,7 @@ export default function SignupPage() {
                 placeholder="Enter your full name"
                 value={formData.fullName}
                 onChange={handleChange}
+                maxLength="100"
                 style={{
                   width: "100%",
                   padding: "10px",
@@ -444,6 +451,7 @@ export default function SignupPage() {
                 placeholder="Choose a username"
                 value={formData.username}
                 onChange={handleChange}
+                maxLength="30"
                 style={{
                   width: "100%",
                   padding: "10px",
@@ -483,6 +491,7 @@ export default function SignupPage() {
                 placeholder="Enter your email"
                 value={formData.email}
                 onChange={handleChange}
+                maxLength="100"
                 style={{
                   width: "100%",
                   padding: "10px",
@@ -522,6 +531,7 @@ export default function SignupPage() {
                 placeholder="Enter 10-digit phone number"
                 value={formData.phone}
                 onChange={handleChange}
+                maxLength="15"
                 style={{
                   width: "100%",
                   padding: "10px",
@@ -994,6 +1004,7 @@ export default function SignupPage() {
                     placeholder="Enter admin authorization code"
                     value={formData.adminCode}
                     onChange={handleChange}
+                    maxLength="20"
                     style={{
                       width: "100%",
                       padding: "10px",
