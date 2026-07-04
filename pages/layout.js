@@ -47,17 +47,31 @@ export default function Layout({ children }) {
       return;
     }
 
-    // Redirect logged-in users from login page
-    if (userType && currentPath === "/login") {
-      if (userType === "doctor") router.replace("/doctor/dashboard");
-      if (userType === "patient") router.replace("/patient/dashboard");
-      return;
-    }
+    // Role-Based Access Control (RBAC)
+    if (userType) {
+      const isTryingAdmin = currentPath.startsWith("/admin");
+      const isTryingDoctor = currentPath.startsWith("/doctor");
+      const isTryingPatient = currentPath.startsWith("/patient");
 
-    // Redirect from root if logged in
-    if (userType && currentPath === "/") {
-      if (userType === "doctor") router.replace("/doctor/dashboard");
-      if (userType === "patient") router.replace("/patient/dashboard");
+      // Cross-role access protection
+      if (isTryingAdmin && userType !== "admin") {
+        router.replace(`/${userType}/dashboard`);
+        return;
+      }
+      if (isTryingDoctor && userType !== "doctor") {
+        router.replace(`/${userType}/dashboard`);
+        return;
+      }
+      if (isTryingPatient && userType !== "patient") {
+        router.replace(`/${userType}/dashboard`);
+        return;
+      }
+
+      // Redirect logged-in users from login/signup pages or root
+      const authPages = ["/login", "/signup", "/"];
+      if (authPages.includes(currentPath)) {
+        router.replace(`/${userType}/dashboard`);
+      }
     }
   }, [mounted, router, pathname]); // Add pathname to dependencies
 
