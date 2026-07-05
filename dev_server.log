@@ -1,0 +1,78 @@
+
+> healconnect@0.1.0 dev /app
+> next dev
+
+   ▲ Next.js 15.5.19
+   - Local:        http://localhost:3000
+   - Network:      http://192.168.0.2:3000
+
+ ✓ Starting...
+> [PWA] PWA support is disabled
+> [PWA] PWA support is disabled
+ ✓ Ready in 2.3s
+ ○ Compiling / ...
+ ✓ Compiled / in 11.6s (881 modules)
+⚠️ Firebase config missing. Using demo config. Please set up your .env.local file with proper Firebase credentials.
+ HEAD / 200 in 12388ms
+ HEAD / 200 in 12096ms
+ HEAD / 200 in 11906ms
+ HEAD / 200 in 11130ms
+ HEAD / 200 in 11123ms
+ HEAD / 200 in 11116ms
+ HEAD / 200 in 10047ms
+ HEAD / 200 in 10035ms
+ HEAD / 200 in 10036ms
+ HEAD / 200 in 10042ms
+ HEAD / 200 in 9921ms
+ HEAD / 200 in 9377ms
+ HEAD / 200 in 6470ms
+ HEAD / 200 in 6378ms
+ HEAD / 200 in 6373ms
+ HEAD / 200 in 6369ms
+ HEAD / 200 in 6366ms
+ HEAD / 200 in 6361ms
+ HEAD / 200 in 6359ms
+ HEAD / 200 in 12789ms
+ HEAD / 200 in 6366ms
+ HEAD / 200 in 6363ms
+ HEAD / 200 in 6357ms
+ HEAD / 200 in 6351ms
+ HEAD / 200 in 6333ms
+ HEAD / 200 in 6328ms
+ HEAD / 200 in 6223ms
+ HEAD / 200 in 5983ms
+ HEAD / 200 in 5534ms
+ HEAD / 200 in 5472ms
+ HEAD / 200 in 5243ms
+ HEAD / 200 in 4935ms
+ HEAD / 200 in 3602ms
+ HEAD / 200 in 3602ms
+ HEAD / 200 in 3599ms
+ HEAD / 200 in 3599ms
+ HEAD / 200 in 3598ms
+ HEAD / 200 in 3500ms
+ HEAD / 200 in 3229ms
+ HEAD / 200 in 2856ms
+ HEAD / 200 in 2700ms
+ HEAD / 200 in 2507ms
+ HEAD / 200 in 1709ms
+ HEAD / 200 in 1706ms
+ HEAD / 200 in 1686ms
+ HEAD / 200 in 1531ms
+ HEAD / 200 in 1152ms
+ HEAD / 200 in 381ms
+ HEAD / 200 in 381ms
+ HEAD / 200 in 382ms
+ HEAD / 200 in 280ms
+ ○ Compiling /signup ...
+ ✓ Compiled /signup in 1934ms (890 modules)
+⚠️ Firebase config missing. Using demo config. Please set up your .env.local file with proper Firebase credentials.
+ GET /signup/ 200 in 2402ms
+ ○ Compiling /patient/dashboard ...
+ ✓ Compiled /patient/dashboard in 709ms (902 modules)
+ ✓ Compiled /login in 317ms (909 modules)
+⚠️ Firebase config missing. Using demo config. Please set up your .env.local file with proper Firebase credentials.
+ GET /login/ 200 in 668ms
+ GET /signup/ 200 in 220ms
+ GET /login/ 200 in 220ms
+ GET /login/ 200 in 213ms

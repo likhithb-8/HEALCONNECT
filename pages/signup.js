@@ -2,6 +2,7 @@
 import React, { useState, useEffect, useContext } from "react";
 import { useRouter } from "next/router";
 import { UserContext } from "@lib/context";
+import { hashPassword } from "@lib/authUtils";
 import Link from "next/link";
 import styles from "./signup.module.css";
 
@@ -211,11 +212,12 @@ export default function SignupPage() {
       }
 
       // Create new user object
+      const hashedPassword = await hashPassword(formData.password);
       const newUser = {
         id: Date.now().toString(),
         username: formData.username,
         email: formData.email,
-        password: formData.password, // In production, this should be hashed
+        password: hashedPassword, // Passwords are now hashed for security
         role: formData.role,
         fullName: formData.fullName,
         phone: formData.phone,
