@@ -47,17 +47,27 @@ export default function Layout({ children }) {
       return;
     }
 
-    // Redirect logged-in users from login page
-    if (userType && currentPath === "/login") {
-      if (userType === "doctor") router.replace("/doctor/dashboard");
-      if (userType === "patient") router.replace("/patient/dashboard");
+    // Redirect logged-in users from login/signup page
+    if (userType && (currentPath === "/login" || currentPath === "/signup")) {
+      router.replace(`/${userType}/dashboard`);
       return;
     }
 
     // Redirect from root if logged in
     if (userType && currentPath === "/") {
-      if (userType === "doctor") router.replace("/doctor/dashboard");
-      if (userType === "patient") router.replace("/patient/dashboard");
+      router.replace(`/${userType}/dashboard`);
+      return;
+    }
+
+    // Enforce role-based path access
+    if (userType) {
+      const pathPrefix = currentPath.split('/')[1];
+      const protectedPrefixes = ['admin', 'doctor', 'patient'];
+
+      if (protectedPrefixes.includes(pathPrefix) && userType !== pathPrefix) {
+        // Prevent horizontal or vertical privilege escalation by redirecting to correct dashboard
+        router.replace(`/${userType}/dashboard`);
+      }
     }
   }, [mounted, router, pathname]); // Add pathname to dependencies
 
