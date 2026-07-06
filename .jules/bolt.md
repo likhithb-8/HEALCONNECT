@@ -9,3 +9,7 @@
 ## 2025-05-15 - Eliminating Redundant Renders for Derived State
 **Learning:** Using `useEffect` to sync state based on other state or props (like calculating a `criticalAlert` based on `currentVitals`) triggers a second render cycle immediately after the first.
 **Action:** Replace `useEffect` + `useState` with `useMemo` for derived UI logic to compute values during the initial render and eliminate unnecessary updates.
+
+## 2025-05-15 - High-Frequency Waveform Generation Optimization
+**Learning:** In high-frequency real-time charts (e.g., 100ms ticks), generating multi-point waveform segments can become a bottleneck due to repeated 'Date.now()' calls and frequent object allocations.
+**Action:** Calculate a single base timestamp at the start of the interval tick and apply relative offsets ('dx') from a hoisted static pattern array to minimize overhead.

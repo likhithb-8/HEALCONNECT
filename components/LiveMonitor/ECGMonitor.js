@@ -1,12 +1,58 @@
-import { useState, useEffect, useMemo, useRef } from "react";
+import { useState, useEffect, useRef } from "react";
 import { onSnapshot, doc } from "firebase/firestore";
 import { db } from "@lib/firebase";
 import dynamic from "next/dynamic";
 import Image from "next/image";
 const ApexCharts = dynamic(() => import("react-apexcharts"), { ssr: false });
 
+// Performance: Hoisted static chart options to prevent redundant allocations during re-renders.
+const CHART_OPTIONS = {
+  chart: {
+    id: "realtime",
+    height: 450,
+    type: "line",
+    animations: {
+      enabled: true,
+      easing: "linear",
+      dynamicAnimation: {
+        speed: 1000,
+      },
+    },
+    toolbar: {
+      show: false,
+    },
+    zoom: {
+      enabled: false,
+    },
+  },
+  dataLabels: { enabled: false },
+  xaxis: {
+    type: "datetime",
+    range: 60 * 60,
+    labels: { show: true },
+    categories: [""],
+  },
+  yaxis: { max: 1000, min: -1600, tickAmount: 25 },
+  legend: { show: false },
+  stroke: { curve: "smooth" },
+  markers: { size: 0 },
+};
+
+// Performance: Hoisted static waveform pattern to avoid object creation inside the high-frequency interval.
+const ECG_WAVEFORM_PATTERN = [
+  { dx: 0, y: 64 }, { dx: 5, y: 168 }, { dx: 10, y: 220 }, { dx: 15, y: 350 },
+  { dx: 20, y: 550 }, { dx: 25, y: 880 }, { dx: 30, y: 520 }, { dx: 35, y: 320 },
+  { dx: 40, y: 150 }, { dx: 45, y: 80 }, { dx: 50, y: 50 }, { dx: 55, y: 20 },
+  { dx: 60, y: 10 }, { dx: 65, y: 15 }, { dx: 70, y: 10 }, { dx: 75, y: -10 },
+  { dx: 80, y: -50 }, { dx: 85, y: -150 }, { dx: 90, y: -350 }, { dx: 95, y: -750 },
+  { dx: 100, y: -1150 }, { dx: 105, y: -1520 }, { dx: 110, y: -1150 }, { dx: 115, y: -650 },
+  { dx: 120, y: -350 }, { dx: 125, y: -150 }, { dx: 130, y: -80 }, { dx: 135, y: -50 },
+  { dx: 140, y: -20 }, { dx: 145, y: -30 }, { dx: 150, y: -20 }, { dx: 155, y: -40 },
+  { dx: 160, y: -30 }, { dx: 165, y: -40 }
+];
+
 export default function ECGMonitor() {
-  const [data, setData] = useState([]);
+  const [data, setData] = useState({});
   const [deviceStatus, setDeviceStatus] = useState(false);
   const [ecgData, setECGData] = useState([{ x: Date.now(), y: 0 }]);
 
@@ -20,7 +66,7 @@ export default function ECGMonitor() {
     const unsubscribe = onSnapshot(docRef, (doc) => {
       if (doc.exists()) {
         const docData = doc.data();
-        setData({ ...docData });
+        setData(docData); // Fixed: simplified object spread
         setDeviceStatus(docData.status);
         pulseRef.current = docData.pulse;
       } else {
@@ -30,89 +76,30 @@ export default function ECGMonitor() {
     return () => unsubscribe();
   }, []);
 
-  const options = useMemo(() => ({
-    chart: {
-      id: "realtime",
-      height: 450,
-      type: "line",
-      animations: {
-        enabled: true,
-        easing: "linear",
-        dynamicAnimation: {
-          speed: 1000,
-        },
-      },
-      toolbar: {
-        show: false,
-      },
-      zoom: {
-        enabled: false,
-      },
-    },
-    dataLabels: { enabled: false },
-    xaxis: {
-      type: "datetime",
-      range: 60 * 60,
-      labels: { show: true },
-      categories: [""],
-    },
-    yaxis: { max: 1000, min: -1600, tickAmount: 25 },
-    legend: { show: false },
-    stroke: { curve: "smooth" },
-    markers: { size: 0 },
-  }), []);
-
   useEffect(() => {
     const interval = setInterval(() => {
       const pulse = pulseRef.current;
+      const now = Date.now(); // Performance: Capture base timestamp once per tick
 
       setECGData((prevECGData) => {
-        const newECGData = [...prevECGData];
-
-        if (pulse >= -300 && pulse <= 300) {
-          newECGData.push({ x: Date.now(), y: 0 });
-        } else if (pulse > 600) {
-          const pulseArray = [
-            { x: Date.now(), y: 64 },
-            { x: Date.now() + 5, y: 168 },
-            { x: Date.now() + 10, y: 220 },
-            { x: Date.now() + 15, y: 350 },
-            { x: Date.now() + 20, y: 550 },
-            { x: Date.now() + 25, y: 880 },
-            { x: Date.now() + 30, y: 520 },
-            { x: Date.now() + 35, y: 320 },
-            { x: Date.now() + 40, y: 150 },
-            { x: Date.now() + 45, y: 80 },
-            { x: Date.now() + 50, y: 50 },
-            { x: Date.now() + 55, y: 20 },
-            { x: Date.now() + 60, y: 10 },
-            { x: Date.now() + 65, y: 15 },
-            { x: Date.now() + 70, y: 10 },
-            { x: Date.now() + 75, y: -10 },
-            { x: Date.now() + 80, y: -50 },
-            { x: Date.now() + 85, y: -150 },
-            { x: Date.now() + 90, y: -350 },
-            { x: Date.now() + 95, y: -750 },
-            { x: Date.now() + 100, y: -1150 },
-            { x: Date.now() + 105, y: -1520 },
-            { x: Date.now() + 110, y: -1150 },
-            { x: Date.now() + 115, y: -650 },
-            { x: Date.now() + 120, y: -350 },
-            { x: Date.now() + 125, y: -150 },
-            { x: Date.now() + 130, y: -80 },
-            { x: Date.now() + 135, y: -50 },
-            { x: Date.now() + 140, y: -20 },
-            { x: Date.now() + 145, y: -30 },
-            { x: Date.now() + 150, y: -20 },
-            { x: Date.now() + 155, y: -40 },
-            { x: Date.now() + 160, y: -30 },
-            { x: Date.now() + 165, y: -40 },
-          ];
-          newECGData.push(...pulseArray);
-        } else {
+        // Optimization: Early return if no changes needed or if data is invalid (avoiding cloning)
+        if (pulse === undefined || (pulse <= 600 && (pulse < -300 || pulse > 300))) {
           return prevECGData;
         }
 
+        const newECGData = [...prevECGData];
+
+        if (pulse >= -300 && pulse <= 300) {
+          newECGData.push({ x: now, y: 0 });
+        } else {
+          // Optimized pulse generation using pre-defined pattern and single base timestamp
+          for (let i = 0; i < ECG_WAVEFORM_PATTERN.length; i++) {
+            const point = ECG_WAVEFORM_PATTERN[i];
+            newECGData.push({ x: now + point.dx, y: point.y });
+          }
+        }
+
+        // Maintain fixed sliding window for performance
         if (newECGData.length > 1000) {
           return newECGData.slice(-1000);
         }
@@ -165,7 +152,7 @@ export default function ECGMonitor() {
                 <div className="h-400"></div>
               ) : (
                 <ApexCharts
-                  options={options}
+                  options={CHART_OPTIONS}
                   series={[{ data: ecgData }]}
                   type="line"
                   height={450}
