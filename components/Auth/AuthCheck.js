@@ -9,10 +9,30 @@ export default function AuthCheck({ children } = {}) {
   useEffect(() => {
     if (typeof window !== "undefined") {
       const role = localStorage.getItem("userType");
-      if (!role) router.push("/login");
-      else setAllowed(true);
+      const path = router.pathname;
+
+      if (!role) {
+        router.push("/login");
+      } else {
+        /**
+         * Enforce role-based access control (RBAC) by checking path prefix.
+         * NOTE: Client-side RBAC is a navigation-level security enhancement and
+         * should NOT be a substitute for server-side authorization.
+         */
+        const isUnauthorized =
+          (path.startsWith('/admin') && role !== 'admin') ||
+          (path.startsWith('/doctor') && role !== 'doctor') ||
+          (path.startsWith('/patient') && role !== 'patient');
+
+        if (isUnauthorized) {
+          // Redirect to the correct dashboard based on role
+          router.push(`/${role}/dashboard`);
+        } else {
+          setAllowed(true);
+        }
+      }
     }
-  }, [router]);
+  }, [router, router.pathname]);
 
   if (!allowed) return null; // avoids rendering until check is done
   
