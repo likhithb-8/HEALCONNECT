@@ -32,3 +32,13 @@
 **Vulnerability:** User passwords were stored in plaintext within the `registeredUsers` array in `localStorage`, making them trivial to extract via XSS or physical access to the device.
 **Learning:** In client-side-only applications that simulate a backend using `localStorage`, developers often overlook that `localStorage` is not a secure vault. While client-side hashing doesn't prevent a malicious script from stealing the *hash* (which acts as a "password equivalent" in this architecture), it prevents the direct disclosure of the user's actual password, which is often reused across other services.
 **Prevention:** Implement one-way hashing (e.g., SHA-256 via Web Crypto API) before storing any credentials in client-side storage. Maintain a legacy fallback during the transition period to ensure existing users aren't locked out, but ensure all new registrations and password updates use the hashed format.
+
+## 2025-05-18 - [Broken RBAC Enforcement via Direct Navigation]
+**Vulnerability:** The application's Role-Based Access Control (RBAC) was only checking for the existence of *any* role in  rather than verifying that the user's role matched the specific dashboard path (e.g., /admin). This allowed a logged-in 'patient' to access the 'admin' dashboard by simply typing the URL.
+**Learning:** Checking for authentication (is the user logged in?) is not the same as checking for authorization (does the user have permission for this resource?). In multi-tenant or multi-role applications, security components must explicitly validate permissions against the target resource or path.
+**Prevention:** Implement path-based role validation in shared security components (like AuthCheck). Extract the required role from the URL structure and compare it against the authenticated user's role before granting access.
+
+## 2025-05-18 - [Broken RBAC Enforcement via Direct Navigation]
+**Vulnerability:** The application's Role-Based Access Control (RBAC) was only checking for the existence of *any* role in localStorage rather than verifying that the user's role matched the specific dashboard path (e.g., /admin). This allowed a logged-in 'patient' to access the 'admin' dashboard by simply typing the URL.
+**Learning:** Checking for authentication (is the user logged in?) is not the same as checking for authorization (does the user have permission for this resource?). In multi-tenant or multi-role applications, security components must explicitly validate permissions against the target resource or path.
+**Prevention:** Implement path-based role validation in shared security components (like AuthCheck). Extract the required role from the URL structure and compare it against the authenticated user's role before granting access.
