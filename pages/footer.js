@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import React, { useState, useEffect } from 'react';
+import toast from 'react-hot-toast';
 import { 
   FaGithubAlt, 
   FaHeartbeat, 
@@ -21,10 +22,18 @@ import styles from './footer.module.css';
 export default function Footer() {
   const [currentYear, setCurrentYear] = useState(new Date().getFullYear());
   const [isVisible, setIsVisible] = useState(false);
+  const [email, setEmail] = useState('');
 
   useEffect(() => {
     setIsVisible(true);
   }, []);
+
+  const handleSubscribe = (e) => {
+    e.preventDefault();
+    // Simulate API call
+    toast.success('Thank you for subscribing!');
+    setEmail('');
+  };
 
   return (
     <footer className={styles.footer}>
@@ -141,13 +150,21 @@ export default function Footer() {
             {/* Subscription form */}
             <div className={styles.subscription}>
               <p className={styles.subscriptionText}>Stay updated with our latest features</p>
-              <form className={styles.subscriptionForm}>
+              <form className={styles.subscriptionForm} onSubmit={handleSubscribe}>
                 <input 
                   type="email" 
                   placeholder="Your email address" 
                   className={styles.subscriptionInput}
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  aria-label="Email address for newsletter"
+                  required
                 />
-                <button type="submit" className={styles.subscriptionButton}>
+                <button
+                  type="submit"
+                  className={styles.subscriptionButton}
+                  aria-label="Subscribe to newsletter"
+                >
                   <FaHeart />
                 </button>
               </form>
