@@ -5,9 +5,56 @@ import dynamic from "next/dynamic";
 import Image from "next/image";
 const ApexCharts = dynamic(() => import("react-apexcharts"), { ssr: false });
 
+// Performance Optimization: Hoist static configuration outside the component to prevent re-allocation on every render.
+const CHART_OPTIONS = {
+  chart: {
+    id: "realtime",
+    height: 450,
+    type: "line",
+    animations: {
+      enabled: true,
+      easing: "linear",
+      dynamicAnimation: {
+        speed: 1000,
+      },
+    },
+    toolbar: {
+      show: false,
+    },
+    zoom: {
+      enabled: false,
+    },
+  },
+  dataLabels: { enabled: false },
+  xaxis: {
+    type: "datetime",
+    range: 60 * 60,
+    labels: { show: true },
+    categories: [""],
+  },
+  yaxis: { max: 1000, min: -1600, tickAmount: 25 },
+  legend: { show: false },
+  stroke: { curve: "smooth" },
+  markers: { size: 0 },
+};
+
+// Performance Optimization: Pre-defined ECG waveform pattern to reduce object creation in the high-frequency interval.
+const ECG_WAVEFORM_PATTERN = [
+  { offset: 0, y: 64 }, { offset: 5, y: 168 }, { offset: 10, y: 220 }, { offset: 15, y: 350 },
+  { offset: 20, y: 550 }, { offset: 25, y: 880 }, { offset: 30, y: 520 }, { offset: 35, y: 320 },
+  { offset: 40, y: 150 }, { offset: 45, y: 80 }, { offset: 50, y: 50 }, { offset: 55, y: 20 },
+  { offset: 60, y: 10 }, { offset: 65, y: 15 }, { offset: 70, y: 10 }, { offset: 75, y: -10 },
+  { offset: 80, y: -50 }, { offset: 85, y: -150 }, { offset: 90, y: -350 }, { offset: 95, y: -750 },
+  { offset: 100, y: -1150 }, { offset: 105, y: -1520 }, { offset: 110, y: -1150 }, { offset: 115, y: -650 },
+  { offset: 120, y: -350 }, { offset: 125, y: -150 }, { offset: 130, y: -80 }, { offset: 135, y: -50 },
+  { offset: 140, y: -20 }, { offset: 145, y: -30 }, { offset: 150, y: -20 }, { offset: 155, y: -40 },
+  { offset: 160, y: -30 }, { offset: 165, y: -40 },
+];
+
 export default function ECGMonitor() {
-  const [data, setData] = useState([]);
-  const [deviceStatus, setDeviceStatus] = useState(false);
+  // Performance Optimization: Initialize data as {} and consolidate deviceStatus into data state
+  // to ensure consistent property access and reduce render cycles during Firestore updates.
+  const [data, setData] = useState({});
   const [ecgData, setECGData] = useState([{ x: Date.now(), y: 0 }]);
 
   // Use ref to track pulse without triggering interval resets
@@ -21,7 +68,6 @@ export default function ECGMonitor() {
       if (doc.exists()) {
         const docData = doc.data();
         setData({ ...docData });
-        setDeviceStatus(docData.status);
         pulseRef.current = docData.pulse;
       } else {
         console.log("No such document!");
@@ -30,89 +76,32 @@ export default function ECGMonitor() {
     return () => unsubscribe();
   }, []);
 
-  const options = useMemo(() => ({
-    chart: {
-      id: "realtime",
-      height: 450,
-      type: "line",
-      animations: {
-        enabled: true,
-        easing: "linear",
-        dynamicAnimation: {
-          speed: 1000,
-        },
-      },
-      toolbar: {
-        show: false,
-      },
-      zoom: {
-        enabled: false,
-      },
-    },
-    dataLabels: { enabled: false },
-    xaxis: {
-      type: "datetime",
-      range: 60 * 60,
-      labels: { show: true },
-      categories: [""],
-    },
-    yaxis: { max: 1000, min: -1600, tickAmount: 25 },
-    legend: { show: false },
-    stroke: { curve: "smooth" },
-    markers: { size: 0 },
-  }), []);
-
   useEffect(() => {
     const interval = setInterval(() => {
       const pulse = pulseRef.current;
 
+      // Performance Optimization: Early return if pulse is in inactive ranges to save CPU cycles.
+      if ((pulse > 300 && pulse <= 600) || pulse < -300) return;
+
       setECGData((prevECGData) => {
-        const newECGData = [...prevECGData];
+        const now = Date.now();
+        let newECGData;
 
         if (pulse >= -300 && pulse <= 300) {
-          newECGData.push({ x: Date.now(), y: 0 });
+          newECGData = [...prevECGData, { x: now, y: 0 }];
         } else if (pulse > 600) {
-          const pulseArray = [
-            { x: Date.now(), y: 64 },
-            { x: Date.now() + 5, y: 168 },
-            { x: Date.now() + 10, y: 220 },
-            { x: Date.now() + 15, y: 350 },
-            { x: Date.now() + 20, y: 550 },
-            { x: Date.now() + 25, y: 880 },
-            { x: Date.now() + 30, y: 520 },
-            { x: Date.now() + 35, y: 320 },
-            { x: Date.now() + 40, y: 150 },
-            { x: Date.now() + 45, y: 80 },
-            { x: Date.now() + 50, y: 50 },
-            { x: Date.now() + 55, y: 20 },
-            { x: Date.now() + 60, y: 10 },
-            { x: Date.now() + 65, y: 15 },
-            { x: Date.now() + 70, y: 10 },
-            { x: Date.now() + 75, y: -10 },
-            { x: Date.now() + 80, y: -50 },
-            { x: Date.now() + 85, y: -150 },
-            { x: Date.now() + 90, y: -350 },
-            { x: Date.now() + 95, y: -750 },
-            { x: Date.now() + 100, y: -1150 },
-            { x: Date.now() + 105, y: -1520 },
-            { x: Date.now() + 110, y: -1150 },
-            { x: Date.now() + 115, y: -650 },
-            { x: Date.now() + 120, y: -350 },
-            { x: Date.now() + 125, y: -150 },
-            { x: Date.now() + 130, y: -80 },
-            { x: Date.now() + 135, y: -50 },
-            { x: Date.now() + 140, y: -20 },
-            { x: Date.now() + 145, y: -30 },
-            { x: Date.now() + 150, y: -20 },
-            { x: Date.now() + 155, y: -40 },
-            { x: Date.now() + 160, y: -30 },
-            { x: Date.now() + 165, y: -40 },
-          ];
-          newECGData.push(...pulseArray);
+          // Performance Optimization: Use the hoisted ECG_WAVEFORM_PATTERN to reduce allocations.
+          const pulseArray = ECG_WAVEFORM_PATTERN.map(point => ({
+            x: now + point.offset,
+            y: point.y
+          }));
+          newECGData = [...prevECGData, ...pulseArray];
         } else {
+          // Fallback: ensures stability.
           return prevECGData;
         }
 
+        // Performance Optimization: Enforce sliding window to prevent unbounded array growth and memory leaks.
         if (newECGData.length > 1000) {
           return newECGData.slice(-1000);
         }
@@ -134,7 +123,7 @@ export default function ECGMonitor() {
         </p>
       </div>
 
-      {!deviceStatus && (
+      {!data.status && (
         <div className="fixed flex md:p-0 p-2 flex-col insert-0 bg-gray-600 bg-opacity-50 overflow-y-auto h-full w-full">
           <div className="relative top-20 md:mx-auto flex justify-between items-center flex-col w-auto md:w-1/4 h-auto rounded-lg shadow-xl p-2 bg-gray1 dark:bg-gray6">
             <h1 className="text-base mt-2 mx-4 text-gray7 font-semibold text-center">
@@ -161,11 +150,11 @@ export default function ECGMonitor() {
               </h2>
             </div>
             <div className="basis-11/12">
-              {!deviceStatus ? (
+              {!data.status ? (
                 <div className="h-400"></div>
               ) : (
                 <ApexCharts
-                  options={options}
+                  options={CHART_OPTIONS}
                   series={[{ data: ecgData }]}
                   type="line"
                   height={450}
