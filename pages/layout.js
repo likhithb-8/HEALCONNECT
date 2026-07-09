@@ -58,6 +58,23 @@ export default function Layout({ children }) {
     if (userType && currentPath === "/") {
       if (userType === "doctor") router.replace("/doctor/dashboard");
       if (userType === "patient") router.replace("/patient/dashboard");
+      if (userType === "admin") router.replace("/admin/dashboard");
+    }
+
+    // Role-Based Access Control (RBAC)
+    // Prevent horizontal and vertical privilege escalation by ensuring the user's role matches the path prefix
+    if (userType) {
+      const isAuthorized =
+        (currentPath.startsWith("/admin") && userType === "admin") ||
+        (currentPath.startsWith("/doctor") && userType === "doctor") ||
+        (currentPath.startsWith("/patient") && userType === "patient") ||
+        publicPages.includes(currentPath);
+
+      if (!isAuthorized) {
+        // Redirect unauthorized users to their designated dashboard
+        const dashboardPath = userType === "admin" ? "/admin/dashboard" : `/${userType}/dashboard`;
+        router.replace(dashboardPath);
+      }
     }
   }, [mounted, router, pathname]); // Add pathname to dependencies
 
