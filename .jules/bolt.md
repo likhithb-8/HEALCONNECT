@@ -9,3 +9,7 @@
 ## 2025-05-15 - Eliminating Redundant Renders for Derived State
 **Learning:** Using `useEffect` to sync state based on other state or props (like calculating a `criticalAlert` based on `currentVitals`) triggers a second render cycle immediately after the first.
 **Action:** Replace `useEffect` + `useState` with `useMemo` for derived UI logic to compute values during the initial render and eliminate unnecessary updates.
+
+## 2025-05-15 - Decoupling Data Fetching from React Hooks
+**Learning:** Calling a React hook as if it were a regular asynchronous function inside a `useEffect` callback (e.g., `const data = await useHook()`) is a violation of the Rules of Hooks and can lead to silent failures or redundant execution.
+**Action:** Refactor data-fetching hooks to export both the hook (for declarative UI) and a standalone async function (for imperative usage in effects or event handlers) to ensure architectural correctness and performance.
