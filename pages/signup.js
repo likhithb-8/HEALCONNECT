@@ -144,8 +144,8 @@ export default function SignupPage() {
 
     if (!formData.password) {
       newErrors.password = "Password is required";
-    } else if (formData.password.length < 6) {
-      newErrors.password = "Password must be at least 6 characters";
+    } else if (formData.password.length < 8) {
+      newErrors.password = "Password must be at least 8 characters";
     }
 
     if (!formData.confirmPassword) {
@@ -404,6 +404,7 @@ export default function SignupPage() {
                 id="fullName"
                 type="text"
                 name="fullName"
+                maxLength="100"
                 placeholder="Enter your full name"
                 value={formData.fullName}
                 onChange={handleChange}
@@ -443,6 +444,7 @@ export default function SignupPage() {
                 id="username"
                 type="text"
                 name="username"
+                maxLength="30"
                 placeholder="Choose a username"
                 value={formData.username}
                 onChange={handleChange}
@@ -482,6 +484,7 @@ export default function SignupPage() {
                 id="email"
                 type="email"
                 name="email"
+                maxLength="100"
                 placeholder="Enter your email"
                 value={formData.email}
                 onChange={handleChange}
@@ -521,6 +524,7 @@ export default function SignupPage() {
                 id="phone"
                 type="tel"
                 name="phone"
+                maxLength="15"
                 placeholder="Enter 10-digit phone number"
                 value={formData.phone}
                 onChange={handleChange}
@@ -561,6 +565,7 @@ export default function SignupPage() {
                   id="age"
                   type="number"
                   name="age"
+                  max="120"
                   placeholder="Age"
                   value={formData.age}
                   onChange={handleChange}
@@ -638,6 +643,7 @@ export default function SignupPage() {
                   id="password"
                   type={showPassword ? "text" : "password"}
                   name="password"
+                  maxLength="100"
                   placeholder="Create a password"
                   value={formData.password}
                   onChange={handleChange}
@@ -769,6 +775,7 @@ export default function SignupPage() {
                   id="confirmPassword"
                   type={showConfirmPassword ? "text" : "password"}
                   name="confirmPassword"
+                  maxLength="100"
                   placeholder="Confirm your password"
                   value={formData.confirmPassword}
                   onChange={handleChange}
@@ -993,6 +1000,7 @@ export default function SignupPage() {
                     id="adminCode"
                     type="password"
                     name="adminCode"
+                    maxLength="20"
                     placeholder="Enter admin authorization code"
                     value={formData.adminCode}
                     onChange={handleChange}

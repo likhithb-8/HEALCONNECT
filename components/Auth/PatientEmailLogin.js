@@ -59,8 +59,8 @@ export default function PatientEmailLogin() {
       return;
     }
 
-    if (password.length < 6) {
-      setError('Password must be at least 6 characters');
+    if (password.length < 8) {
+      setError('Password must be at least 8 characters');
       return;
     }
 
@@ -127,6 +127,7 @@ export default function PatientEmailLogin() {
               type="text"
               value={patientInfo.name}
               onChange={(e) => setPatientInfo({...patientInfo, name: e.target.value})}
+              maxLength="100"
               placeholder="Full Name"
               className="input-field"
               required
@@ -135,6 +136,7 @@ export default function PatientEmailLogin() {
               type="tel"
               value={patientInfo.phone}
               onChange={(e) => setPatientInfo({...patientInfo, phone: e.target.value})}
+              maxLength="15"
               placeholder="Phone Number"
               className="input-field"
               required
@@ -143,6 +145,7 @@ export default function PatientEmailLogin() {
               type="number"
               value={patientInfo.age}
               onChange={(e) => setPatientInfo({...patientInfo, age: e.target.value})}
+              max="120"
               placeholder="Age"
               className="input-field"
               min="1"
@@ -156,6 +159,7 @@ export default function PatientEmailLogin() {
           type="email"
           value={email}
           onChange={(e) => setEmail(e.target.value)}
+          maxLength="100"
           placeholder="Email Address"
           className="input-field"
           required
@@ -167,7 +171,8 @@ export default function PatientEmailLogin() {
           onChange={(e) => setPassword(e.target.value)}
           placeholder="Password"
           className="input-field"
-          minLength="6"
+          minLength="8"
+          maxLength="100"
           required
         />
 
