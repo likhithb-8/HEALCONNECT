@@ -241,6 +241,7 @@ export default function LoginPage() {
               <input
                 id="username"
                 type="text"
+                maxLength="30"
                 placeholder="Username"
                 value={username}
                 onChange={(e) => {
@@ -278,6 +279,7 @@ export default function LoginPage() {
                 <input
                   id="password"
                   type={showPassword ? "text" : "password"}
+                  maxLength="100"
                   placeholder="Password"
                   value={password}
                   onChange={(e) => {

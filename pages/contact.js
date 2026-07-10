@@ -404,6 +404,7 @@ export default function Contact() {
                       <input
                         type="text"
                         name="name"
+                        maxLength="100"
                         value={formData.name}
                         onChange={handleChange}
                         onBlur={handleBlur}
@@ -426,6 +427,7 @@ export default function Contact() {
                       <input
                         type="email"
                         name="email"
+                        maxLength="100"
                         value={formData.email}
                         onChange={handleChange}
                         onBlur={handleBlur}
@@ -450,6 +452,7 @@ export default function Contact() {
                     <input
                       type="text"
                       name="subject"
+                      maxLength="100"
                       value={formData.subject}
                       onChange={handleChange}
                       onBlur={handleBlur}
@@ -500,6 +503,7 @@ export default function Contact() {
                     </label>
                     <textarea
                       name="message"
+                      maxLength="500"
                       value={formData.message}
                       onChange={handleChange}
                       onBlur={handleBlur}
