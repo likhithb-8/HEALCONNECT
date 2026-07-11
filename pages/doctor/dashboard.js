@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useState, useMemo } from "react";
 import { useRouter } from "next/router";
 import { FaFileAlt, FaBell, FaUsers } from "react-icons/fa";
 import Image from "next/image";
@@ -9,15 +9,26 @@ const DoctorSidebar = dynamic(() => import("@components/Sidebar/DoctorSidebar"),
 const AlertNotifications = dynamic(() => import("@components/DoctorComponents/AlertNotifications"), { ssr: false });
 
 // FetchPatients can stay, but we will override its behavior for offline caching
-import FetchPatients from "../../lib/fetchPatients";
+import { fetchPatientsData } from "../../lib/fetchPatients";
 import { useMultiPatientMonitor } from "../../lib/useAlertMonitor";
+
+const STATUS_MAP = {
+  "Viral Fever": "text-green-700 bg-green-100 dark:bg-green-700 dark:text-green-100",
+  "Kidney Heart-Attack": "text-black bg-yellow-500 dark:bg-yellow-500 dark:text-white",
+  "Expired": "text-gray-700 bg-gray-100 dark:text-gray-100 dark:bg-gray-700",
+  "Brain Tumor": "text-red-700 bg-red-100 dark:text-red-100 dark:bg-red-700",
+};
+
+const getStatusClasses = (status) => {
+  return `px-2 py-1 font-semibold leading-tight rounded-full ${STATUS_MAP[status] || ""}`;
+};
 
 export default function DoctorDashboard() {
   const router = useRouter();
   const [patients, setPatients] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
-  const [isOffline, setIsOffline] = useState(!navigator.onLine);
+  const [isOffline, setIsOffline] = useState(false);
   const [doctorInfo, setDoctorInfo] = useState({ id: null, name: null });
 
   // Enable real-time patient monitoring for alert generation
@@ -25,6 +36,9 @@ export default function DoctorDashboard() {
 
   // Network status listener
   useEffect(() => {
+    // Check initial online status
+    setIsOffline(!navigator.onLine);
+
     const handleOnline = () => setIsOffline(false);
     const handleOffline = () => setIsOffline(true);
 
@@ -59,7 +73,8 @@ export default function DoctorDashboard() {
     async function fetchPatients() {
       if (navigator.onLine) {
         try {
-          const { loading, error, patients } = await FetchPatients(); // make sure FetchPatients returns a promise
+          // Optimized: using fetchPatientsData (async function) instead of awaiting a hook (FetchPatients)
+          const { loading, error, patients } = await fetchPatientsData();
           setLoading(loading);
           setError(error);
           setPatients(patients || []);
@@ -87,7 +102,8 @@ export default function DoctorDashboard() {
     fetchPatients();
   }, []);
 
-  const summaryStats = [
+  // Performance Optimization: memoizing summaryStats to avoid redundant calculations
+  const summaryStats = useMemo(() => [
     {
       icon: <FaUsers size={36} className="text-blue-500 dark:text-gray-100" />,
       label: "Total Patients",
@@ -95,17 +111,7 @@ export default function DoctorDashboard() {
     },
     { icon: <FaFileAlt size={36} className="text-blue-500 dark:text-gray-100" />, label: "Total Reports", value: "02" },
     { icon: <FaBell size={36} className="text-blue-500 dark:text-gray-100" />, label: "Appointments", value: "00" },
-  ];
-
-  const getStatusClasses = (status) => {
-    const statusMap = {
-      "Viral Fever": "text-green-700 bg-green-100 dark:bg-green-700 dark:text-green-100",
-      "Kidney Heart-Attack": "text-black bg-yellow-500 dark:bg-yellow-500 dark:text-white",
-      "Expired": "text-gray-700 bg-gray-100 dark:text-gray-100 dark:bg-gray-700",
-      "Brain Tumor": "text-red-700 bg-red-100 dark:text-red-100 dark:bg-red-700",
-    };
-    return `px-2 py-1 font-semibold leading-tight rounded-full ${statusMap[status] || ""}`;
-  };
+  ], [patients.length]);
 
   return (
     <AuthCheck>
