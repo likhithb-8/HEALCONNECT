@@ -407,8 +407,9 @@ export default function Contact() {
                         value={formData.name}
                         onChange={handleChange}
                         onBlur={handleBlur}
+                        maxLength="100"
                         className={`w-full px-4 py-3 rounded-lg border-2 ${
-                          errors.name && touched[name]
+                          errors.name && touched.name
                             ? 'border-red-500 focus:ring-red-500'
                             : 'border-gray-400 dark:border-gray-600 focus:ring-blue-500'
                         } bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:outline-none focus:ring-2 transition-all duration-200`}
@@ -429,6 +430,7 @@ export default function Contact() {
                         value={formData.email}
                         onChange={handleChange}
                         onBlur={handleBlur}
+                        maxLength="100"
                         className={`w-full px-4 py-3 rounded-lg border-2 ${
                           errors.email && touched.email
                             ? 'border-red-500 focus:ring-red-500'
@@ -453,6 +455,7 @@ export default function Contact() {
                       value={formData.subject}
                       onChange={handleChange}
                       onBlur={handleBlur}
+                      maxLength="100"
                       className={`w-full px-4 py-3 rounded-lg border-2 ${
                         errors.subject && touched.subject
                           ? 'border-red-500 focus:ring-red-500'
@@ -504,6 +507,7 @@ export default function Contact() {
                       onChange={handleChange}
                       onBlur={handleBlur}
                       rows={6}
+                      maxLength="500"
                       className={`w-full px-4 py-3 rounded-lg border-2 resize-none ${
                         errors.message && touched.message
                           ? 'border-red-500 focus:ring-red-500'
@@ -514,7 +518,7 @@ export default function Contact() {
                     {errors.message && touched.message && (
                       <p className="mt-1 text-sm text-red-500">{errors.message}</p>
                     )}
-                    <p className="mt-1 text-sm text-gray-500 dark:text-gray-400">
+                    <p className="mt-1 text-sm text-gray-500 dark:text-gray-400" aria-live="polite">
                       {formData.message.length}/500 characters
                     </p>
                   </div>
