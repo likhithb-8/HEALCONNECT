@@ -141,6 +141,14 @@ export default function Contact() {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+
+    // Mark all fields as touched to show validation errors
+    setTouched({
+      name: true,
+      email: true,
+      subject: true,
+      message: true
+    });
     
     if (!validateForm()) {
       return;
@@ -360,30 +368,37 @@ export default function Contact() {
                 <form onSubmit={handleSubmit} className="space-y-6">
                   {/* Category Selection */}
                   <div>
-                    <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-3">
+                    <label id="category-label" className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-3">
                       What can we help you with?
                     </label>
-                    <div className="grid grid-cols-2 md:grid-cols-3 gap-3">
+                    <div
+                      role="radiogroup"
+                      aria-labelledby="category-label"
+                      className="grid grid-cols-2 md:grid-cols-3 gap-3"
+                    >
                       {categories.map((category) => {
                         const Icon = category.icon;
+                        const isSelected = formData.category === category.value;
                         return (
                           <button
                             key={category.value}
                             type="button"
+                            role="radio"
+                            aria-checked={isSelected}
                             onClick={() => setFormData(prev => ({ ...prev, category: category.value }))}
                             className={`p-3 rounded-lg border-2 transition-all duration-200 flex flex-col items-center gap-2 ${
-                              formData.category === category.value
+                              isSelected
                                 ? `border-${category.color}-500 bg-${category.color}-50 dark:bg-${category.color}-900/20`
                                 : 'border-gray-400 dark:border-gray-600 hover:border-gray-500 dark:hover:border-gray-500'
                             }`}
                           >
                             <Icon className={`text-xl ${
-                              formData.category === category.value
+                              isSelected
                                 ? `text-${category.color}-600 dark:text-${category.color}-400`
                                 : 'text-gray-400 dark:text-gray-500'
                             }`} />
                             <span className={`text-xs font-medium ${
-                              formData.category === category.value
+                              isSelected
                                 ? `text-${category.color}-700 dark:text-${category.color}-300`
                                 : 'text-gray-600 dark:text-gray-400'
                             }`}>
@@ -398,37 +413,43 @@ export default function Contact() {
                   {/* Name and Email */}
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                     <div>
-                      <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                      <label htmlFor="name" className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
                         Full Name <span className="text-red-500">*</span>
                       </label>
                       <input
+                        id="name"
                         type="text"
                         name="name"
                         value={formData.name}
                         onChange={handleChange}
                         onBlur={handleBlur}
+                        aria-invalid={errors.name && touched.name ? "true" : "false"}
+                        aria-describedby={errors.name && touched.name ? "name-error" : undefined}
                         className={`w-full px-4 py-3 rounded-lg border-2 ${
-                          errors.name && touched[name]
+                          errors.name && touched.name
                             ? 'border-red-500 focus:ring-red-500'
                             : 'border-gray-400 dark:border-gray-600 focus:ring-blue-500'
                         } bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:outline-none focus:ring-2 transition-all duration-200`}
                         placeholder="Dipanita"
                       />
                       {errors.name && touched.name && (
-                        <p className="mt-1 text-sm text-red-500">{errors.name}</p>
+                        <p id="name-error" className="mt-1 text-sm text-red-500">{errors.name}</p>
                       )}
                     </div>
 
                     <div>
-                      <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                      <label htmlFor="email" className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
                         Email Address <span className="text-red-500">*</span>
                       </label>
                       <input
+                        id="email"
                         type="email"
                         name="email"
                         value={formData.email}
                         onChange={handleChange}
                         onBlur={handleBlur}
+                        aria-invalid={errors.email && touched.email ? "true" : "false"}
+                        aria-describedby={errors.email && touched.email ? "email-error" : undefined}
                         className={`w-full px-4 py-3 rounded-lg border-2 ${
                           errors.email && touched.email
                             ? 'border-red-500 focus:ring-red-500'
@@ -437,22 +458,25 @@ export default function Contact() {
                         placeholder="dipanita@example.com"
                       />
                       {errors.email && touched.email && (
-                        <p className="mt-1 text-sm text-red-500">{errors.email}</p>
+                        <p id="email-error" className="mt-1 text-sm text-red-500">{errors.email}</p>
                       )}
                     </div>
                   </div>
 
                   {/* Subject */}
                   <div>
-                    <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                    <label htmlFor="subject" className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
                       Subject <span className="text-red-500">*</span>
                     </label>
                     <input
+                      id="subject"
                       type="text"
                       name="subject"
                       value={formData.subject}
                       onChange={handleChange}
                       onBlur={handleBlur}
+                      aria-invalid={errors.subject && touched.subject ? "true" : "false"}
+                      aria-describedby={errors.subject && touched.subject ? "subject-error" : undefined}
                       className={`w-full px-4 py-3 rounded-lg border-2 ${
                         errors.subject && touched.subject
                           ? 'border-red-500 focus:ring-red-500'
@@ -461,16 +485,20 @@ export default function Contact() {
                       placeholder="How can we help you?"
                     />
                     {errors.subject && touched.subject && (
-                      <p className="mt-1 text-sm text-red-500">{errors.subject}</p>
+                      <p id="subject-error" className="mt-1 text-sm text-red-500">{errors.subject}</p>
                     )}
                   </div>
 
                   {/* Priority Level */}
                   <div>
-                    <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                    <label id="priority-label" className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
                       Priority Level
                     </label>
-                    <div className="flex flex-wrap gap-3">
+                    <div
+                      role="radiogroup"
+                      aria-labelledby="priority-label"
+                      className="flex flex-wrap gap-3"
+                    >
                       {[
                         { value: "low", label: "Low - General Inquiry" },
                         { value: "normal", label: "Normal - Technical Support" },
@@ -480,6 +508,8 @@ export default function Contact() {
                         <button
                           key={priority.value}
                           type="button"
+                          role="radio"
+                          aria-checked={formData.priority === priority.value}
                           onClick={() => setFormData(prev => ({ ...prev, priority: priority.value }))}
                           className={`px-4 py-2 rounded-lg border-2 text-sm font-medium transition-all duration-200 ${
                             formData.priority === priority.value
@@ -495,15 +525,18 @@ export default function Contact() {
 
                   {/* Message */}
                   <div>
-                    <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                    <label htmlFor="message" className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
                       Message <span className="text-red-500">*</span>
                     </label>
                     <textarea
+                      id="message"
                       name="message"
                       value={formData.message}
                       onChange={handleChange}
                       onBlur={handleBlur}
                       rows={6}
+                      aria-invalid={errors.message && touched.message ? "true" : "false"}
+                      aria-describedby={errors.message && touched.message ? "message-error" : "char-counter"}
                       className={`w-full px-4 py-3 rounded-lg border-2 resize-none ${
                         errors.message && touched.message
                           ? 'border-red-500 focus:ring-red-500'
@@ -512,9 +545,9 @@ export default function Contact() {
                       placeholder="Please describe your issue or question in detail..."
                     />
                     {errors.message && touched.message && (
-                      <p className="mt-1 text-sm text-red-500">{errors.message}</p>
+                      <p id="message-error" className="mt-1 text-sm text-red-500">{errors.message}</p>
                     )}
-                    <p className="mt-1 text-sm text-gray-500 dark:text-gray-400">
+                    <p id="char-counter" className="mt-1 text-sm text-gray-500 dark:text-gray-400" aria-live="polite">
                       {formData.message.length}/500 characters
                     </p>
                   </div>
