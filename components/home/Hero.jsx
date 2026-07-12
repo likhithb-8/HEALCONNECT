@@ -67,6 +67,7 @@ export default function Hero({ scrollToSection }) {
                                     src="/doctor.png"
                                     alt="Healthcare professional"
                                     fill
+                                    sizes="(max-width: 640px) 280px, (max-width: 1024px) 340px, 380px"
                                     className="object-cover object-top"
                                     priority
                                 />
