@@ -183,8 +183,8 @@ export default function DoctorDashboard() {
                                 src="/hacker.png"
                                 alt={p.name}
                                 loading="lazy"
-                                width={512}
-                                height={512}
+                                width={32}
+                                height={32}
                               />
                             </div>
                             <div>

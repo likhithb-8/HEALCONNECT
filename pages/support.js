@@ -70,7 +70,7 @@ const Support = () => {
     {
       step: 3,
       title: 'Escalate if Needed',
-      description: 'If your issue isn\'t resolved, create a support ticket for human assistance.',
+      description: 'If your issue isn&apos;t resolved, create a support ticket for human assistance.',
       icon: '🎫'
     },
     {
@@ -151,7 +151,7 @@ const Support = () => {
           >
             <h2>Why Choose Our Support System?</h2>
             <p>
-              Experience healthcare support that\'s fast, intelligent, and always available when you need it.
+              Experience healthcare support that&apos;s fast, intelligent, and always available when you need it.
             </p>
           </motion.div>
 
