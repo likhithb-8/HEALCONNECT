@@ -68,6 +68,7 @@ export default function Hero({ scrollToSection }) {
                                     alt="Healthcare professional"
                                     fill
                                     className="object-cover object-top"
+                                    sizes="(max-width: 640px) 280px, (max-width: 1024px) 340px, 380px"
                                     priority
                                 />
                             </div>
