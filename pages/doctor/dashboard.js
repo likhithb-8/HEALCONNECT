@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useState, useMemo } from "react";
 import { useRouter } from "next/router";
 import { FaFileAlt, FaBell, FaUsers } from "react-icons/fa";
 import Image from "next/image";
@@ -8,23 +8,39 @@ const AuthCheck = dynamic(() => import("@components/Auth/AuthCheck"), { ssr: fal
 const DoctorSidebar = dynamic(() => import("@components/Sidebar/DoctorSidebar"), { ssr: false });
 const AlertNotifications = dynamic(() => import("@components/DoctorComponents/AlertNotifications"), { ssr: false });
 
-// FetchPatients can stay, but we will override its behavior for offline caching
-import FetchPatients from "../../lib/fetchPatients";
+// FetchPatients data layer
+import { fetchPatientsData } from "../../lib/fetchPatients";
 import { useMultiPatientMonitor } from "../../lib/useAlertMonitor";
+
+/**
+ * Utility to get CSS classes for patient status badges.
+ * Hoisted outside the component to prevent recreation on every render.
+ */
+const getStatusClasses = (status) => {
+  const statusMap = {
+    "Viral Fever": "text-green-700 bg-green-100 dark:bg-green-700 dark:text-green-100",
+    "Kidney Heart-Attack": "text-black bg-yellow-500 dark:bg-yellow-500 dark:text-white",
+    "Expired": "text-gray-700 bg-gray-100 dark:text-gray-100 dark:bg-gray-700",
+    "Brain Tumor": "text-red-700 bg-red-100 dark:text-red-100 dark:bg-red-700",
+  };
+  return `px-2 py-1 font-semibold leading-tight rounded-full ${statusMap[status] || ""}`;
+};
 
 export default function DoctorDashboard() {
   const router = useRouter();
   const [patients, setPatients] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
-  const [isOffline, setIsOffline] = useState(!navigator.onLine);
+  // SSR Safety: Initialize to false and update in useEffect to prevent hydration mismatch
+  const [isOffline, setIsOffline] = useState(false);
   const [doctorInfo, setDoctorInfo] = useState({ id: null, name: null });
 
   // Enable real-time patient monitoring for alert generation
   const { monitoring } = useMultiPatientMonitor(doctorInfo.id, !!doctorInfo.id);
 
-  // Network status listener
+  // Network status listener and SSR safety update
   useEffect(() => {
+    setIsOffline(!navigator.onLine);
     const handleOnline = () => setIsOffline(false);
     const handleOffline = () => setIsOffline(true);
 
@@ -54,16 +70,19 @@ export default function DoctorDashboard() {
     }
   }, [router]);
 
-  // Fetch patients with offline support
+  // Fetch patients with offline support using the async data fetcher
   useEffect(() => {
     async function fetchPatients() {
       if (navigator.onLine) {
         try {
-          const { loading, error, patients } = await FetchPatients(); // make sure FetchPatients returns a promise
-          setLoading(loading);
-          setError(error);
-          setPatients(patients || []);
-          localStorage.setItem("patientsData", JSON.stringify(patients || []));
+          // Optimized: Calling the async function directly instead of the hook
+          const { patients, error: fetchError } = await fetchPatientsData();
+          if (fetchError) {
+            setError(fetchError);
+          } else {
+            setPatients(patients || []);
+            localStorage.setItem("patientsData", JSON.stringify(patients || []));
+          }
         } catch (err) {
           setError("Failed to fetch patients.");
           const cached = localStorage.getItem("patientsData");
@@ -87,7 +106,8 @@ export default function DoctorDashboard() {
     fetchPatients();
   }, []);
 
-  const summaryStats = [
+  // Performance Optimization: Memoize summary stats to prevent recreation on every render
+  const summaryStats = useMemo(() => [
     {
       icon: <FaUsers size={36} className="text-blue-500 dark:text-gray-100" />,
       label: "Total Patients",
@@ -95,17 +115,7 @@ export default function DoctorDashboard() {
     },
     { icon: <FaFileAlt size={36} className="text-blue-500 dark:text-gray-100" />, label: "Total Reports", value: "02" },
     { icon: <FaBell size={36} className="text-blue-500 dark:text-gray-100" />, label: "Appointments", value: "00" },
-  ];
-
-  const getStatusClasses = (status) => {
-    const statusMap = {
-      "Viral Fever": "text-green-700 bg-green-100 dark:bg-green-700 dark:text-green-100",
-      "Kidney Heart-Attack": "text-black bg-yellow-500 dark:bg-yellow-500 dark:text-white",
-      "Expired": "text-gray-700 bg-gray-100 dark:text-gray-100 dark:bg-gray-700",
-      "Brain Tumor": "text-red-700 bg-red-100 dark:text-red-100 dark:bg-red-700",
-    };
-    return `px-2 py-1 font-semibold leading-tight rounded-full ${statusMap[status] || ""}`;
-  };
+  ], [patients.length]);
 
   return (
     <AuthCheck>
@@ -183,8 +193,9 @@ export default function DoctorDashboard() {
                                 src="/hacker.png"
                                 alt={p.name}
                                 loading="lazy"
-                                width={512}
-                                height={512}
+                                // Optimized: matched Image dimensions to display size (32px) to reduce memory/transfer
+                                width={32}
+                                height={32}
                               />
                             </div>
                             <div>
