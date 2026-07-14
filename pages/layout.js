@@ -18,7 +18,9 @@ export default function Layout({ children }) {
 
   useEffect(() => {
     setMounted(true); // Now safe to access window
-    setIsOffline(!navigator.onLine);
+    if (typeof navigator !== 'undefined') {
+      setIsOffline(!navigator.onLine);
+    }
 
     const handleOnline = () => setIsOffline(false);
     const handleOffline = () => setIsOffline(true);
@@ -47,17 +49,35 @@ export default function Layout({ children }) {
       return;
     }
 
+    // Role-based path protection (Defense in Depth)
+    if (userType) {
+      if (currentPath.startsWith("/admin") && userType !== "admin") {
+        router.replace(`/${userType}/dashboard`);
+        return;
+      }
+      if (currentPath.startsWith("/doctor") && userType !== "doctor") {
+        router.replace(`/${userType}/dashboard`);
+        return;
+      }
+      if (currentPath.startsWith("/patient") && userType !== "patient") {
+        router.replace(`/${userType}/dashboard`);
+        return;
+      }
+    }
+
     // Redirect logged-in users from login page
     if (userType && currentPath === "/login") {
-      if (userType === "doctor") router.replace("/doctor/dashboard");
-      if (userType === "patient") router.replace("/patient/dashboard");
+      if (userType === "admin") router.replace("/admin/dashboard");
+      else if (userType === "doctor") router.replace("/doctor/dashboard");
+      else if (userType === "patient") router.replace("/patient/dashboard");
       return;
     }
 
     // Redirect from root if logged in
     if (userType && currentPath === "/") {
-      if (userType === "doctor") router.replace("/doctor/dashboard");
-      if (userType === "patient") router.replace("/patient/dashboard");
+      if (userType === "admin") router.replace("/admin/dashboard");
+      else if (userType === "doctor") router.replace("/doctor/dashboard");
+      else if (userType === "patient") router.replace("/patient/dashboard");
     }
   }, [mounted, router, pathname]); // Add pathname to dependencies
 
