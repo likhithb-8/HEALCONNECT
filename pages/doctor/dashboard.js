@@ -9,15 +9,30 @@ const DoctorSidebar = dynamic(() => import("@components/Sidebar/DoctorSidebar"),
 const AlertNotifications = dynamic(() => import("@components/DoctorComponents/AlertNotifications"), { ssr: false });
 
 // FetchPatients can stay, but we will override its behavior for offline caching
-import FetchPatients from "../../lib/fetchPatients";
+import { fetchPatientsData } from "../../lib/fetchPatients";
 import { useMultiPatientMonitor } from "../../lib/useAlertMonitor";
+
+/**
+ * Optimization: Hoisted static helper outside of the component
+ * to prevent recreation on every render cycle.
+ */
+const getStatusClasses = (status) => {
+  const statusMap = {
+    "Viral Fever": "text-green-700 bg-green-100 dark:bg-green-700 dark:text-green-100",
+    "Kidney Heart-Attack": "text-black bg-yellow-500 dark:bg-yellow-500 dark:text-white",
+    "Expired": "text-gray-700 bg-gray-100 dark:text-gray-100 dark:bg-gray-700",
+    "Brain Tumor": "text-red-700 bg-red-100 dark:text-red-100 dark:bg-red-700",
+  };
+  return `px-2 py-1 font-semibold leading-tight rounded-full ${statusMap[status] || ""}`;
+};
 
 export default function DoctorDashboard() {
   const router = useRouter();
   const [patients, setPatients] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
-  const [isOffline, setIsOffline] = useState(!navigator.onLine);
+  // Optimization: Initialize to false for SSR safety and update in useEffect
+  const [isOffline, setIsOffline] = useState(false);
   const [doctorInfo, setDoctorInfo] = useState({ id: null, name: null });
 
   // Enable real-time patient monitoring for alert generation
@@ -25,6 +40,9 @@ export default function DoctorDashboard() {
 
   // Network status listener
   useEffect(() => {
+    // SSR Safety: Update initial state on mount
+    setIsOffline(!navigator.onLine);
+
     const handleOnline = () => setIsOffline(false);
     const handleOffline = () => setIsOffline(true);
 
@@ -59,7 +77,7 @@ export default function DoctorDashboard() {
     async function fetchPatients() {
       if (navigator.onLine) {
         try {
-          const { loading, error, patients } = await FetchPatients(); // make sure FetchPatients returns a promise
+          const { loading, error, patients } = await fetchPatientsData(); // make sure FetchPatients returns a promise
           setLoading(loading);
           setError(error);
           setPatients(patients || []);
@@ -87,7 +105,8 @@ export default function DoctorDashboard() {
     fetchPatients();
   }, []);
 
-  const summaryStats = [
+  // Optimization: Memoized summary stats to prevent unnecessary recalculations
+  const summaryStats = React.useMemo(() => [
     {
       icon: <FaUsers size={36} className="text-blue-500 dark:text-gray-100" />,
       label: "Total Patients",
@@ -95,17 +114,7 @@ export default function DoctorDashboard() {
     },
     { icon: <FaFileAlt size={36} className="text-blue-500 dark:text-gray-100" />, label: "Total Reports", value: "02" },
     { icon: <FaBell size={36} className="text-blue-500 dark:text-gray-100" />, label: "Appointments", value: "00" },
-  ];
-
-  const getStatusClasses = (status) => {
-    const statusMap = {
-      "Viral Fever": "text-green-700 bg-green-100 dark:bg-green-700 dark:text-green-100",
-      "Kidney Heart-Attack": "text-black bg-yellow-500 dark:bg-yellow-500 dark:text-white",
-      "Expired": "text-gray-700 bg-gray-100 dark:text-gray-100 dark:bg-gray-700",
-      "Brain Tumor": "text-red-700 bg-red-100 dark:text-red-100 dark:bg-red-700",
-    };
-    return `px-2 py-1 font-semibold leading-tight rounded-full ${statusMap[status] || ""}`;
-  };
+  ], [patients.length]);
 
   return (
     <AuthCheck>
@@ -183,8 +192,10 @@ export default function DoctorDashboard() {
                                 src="/hacker.png"
                                 alt={p.name}
                                 loading="lazy"
-                                width={512}
-                                height={512}
+                                // Optimization: Adjusted dimensions to match display size (32px),
+                                // reducing memory overhead from oversized thumbnails.
+                                width={32}
+                                height={32}
                               />
                             </div>
                             <div>
