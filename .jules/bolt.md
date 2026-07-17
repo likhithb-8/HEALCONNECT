@@ -9,3 +9,7 @@
 ## 2025-05-15 - Eliminating Redundant Renders for Derived State
 **Learning:** Using `useEffect` to sync state based on other state or props (like calculating a `criticalAlert` based on `currentVitals`) triggers a second render cycle immediately after the first.
 **Action:** Replace `useEffect` + `useState` with `useMemo` for derived UI logic to compute values during the initial render and eliminate unnecessary updates.
+
+## 2025-05-16 - Rules of Hooks and SSR Safety on Dashboards
+**Learning:** Calling or awaiting a React Hook inside asynchronous effects (e.g. `await FetchPatients()`) violates the Rules of Hooks and causes severe runtime crashes on render cycles. Additionally, referencing browser-only APIs like `navigator.onLine` directly in the initial state triggers Next.js hydration mismatches or pre-rendering crashes.
+**Action:** Refactor custom hooks to expose stateless named async helper functions for async contexts, and defer browser-only checks to client-only `useEffect` scopes.
