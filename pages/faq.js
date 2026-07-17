@@ -99,9 +99,11 @@ const FAQ = () => {
               whileHover={{ y: -3 }}
             >
               <button 
+                id={`faq-btn-${index}`}
                 className={styles.faqQuestion}
                 onClick={() => toggleFAQ(index)}
                 aria-expanded={activeIndex === index}
+                aria-controls={`faq-panel-${index}`}
               >
                 <span className={styles.questionText}>
                   <span className={styles.questionNumber}>Q{index + 1}.</span>
@@ -121,6 +123,9 @@ const FAQ = () => {
               <AnimatePresence>
                 {activeIndex === index && (
                   <motion.div 
+                    id={`faq-panel-${index}`}
+                    role="region"
+                    aria-labelledby={`faq-btn-${index}`}
                     className={styles.faqAnswer}
                     initial={{ height: 0, opacity: 0 }}
                     animate={{ height: "auto", opacity: 1 }}

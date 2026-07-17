@@ -607,7 +607,7 @@ const SupportWidget = () => {
                 <div className={styles.welcomeMessage}>
                   <FaRobot className={styles.welcomeIcon} />
                   <h4>Welcome to HealConnect Support!</h4>
-                  <p>I'm your AI assistant. How can I help you today?</p>
+                  <p>I&apos;m your AI assistant. How can I help you today?</p>
                   <div className={styles.quickActions}>
                     <button onClick={() => handleSuggestionClick('I need to schedule an appointment')}>
                       📅 Schedule Appointment
@@ -935,7 +935,7 @@ const SupportWidget = () => {
                       aria-describedby="description-help"
                     />
                     <small id="description-help" className={styles.formHelp}>
-                      Include any relevant details, error messages, or steps you've already taken
+                      Include any relevant details, error messages, or steps you&apos;ve already taken
                     </small>
                   </div>
 
