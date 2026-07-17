@@ -153,6 +153,13 @@
   transition: all 0.3s ease;
 }
 
+.faqQuestion:focus-visible {
+  outline: 2px solid #2563eb;
+  outline-offset: -4px;
+  border-radius: 16px;
+  background: rgba(var(--background-end-rgb), 0.08);
+}
+
 .faqQuestion:hover {
   background: rgba(var(--background-end-rgb), 0.05);
 }
@@ -259,6 +266,12 @@
   transition: all 0.3s ease;
   box-shadow: 0 4px 6px rgba(37, 99, 235, 0.3);
   min-width: 200px;
+}
+
+.helpButton:focus-visible {
+  outline: 2px solid #2563eb;
+  outline-offset: 2px;
+  box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.3);
 }
 
 .helpButton:hover {
