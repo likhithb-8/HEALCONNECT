@@ -99,9 +99,11 @@ const FAQ = () => {
               whileHover={{ y: -3 }}
             >
               <button 
-                className={styles.faqQuestion}
+                id={`faq-title-${index}`}
+                className={`${styles.faqQuestion} focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 dark:focus-visible:ring-blue-400 focus-visible:ring-offset-2 rounded-xl`}
                 onClick={() => toggleFAQ(index)}
                 aria-expanded={activeIndex === index}
+                aria-controls={`faq-content-${index}`}
               >
                 <span className={styles.questionText}>
                   <span className={styles.questionNumber}>Q{index + 1}.</span>
@@ -121,7 +123,10 @@ const FAQ = () => {
               <AnimatePresence>
                 {activeIndex === index && (
                   <motion.div 
+                    id={`faq-content-${index}`}
                     className={styles.faqAnswer}
+                    role="region"
+                    aria-labelledby={`faq-title-${index}`}
                     initial={{ height: 0, opacity: 0 }}
                     animate={{ height: "auto", opacity: 1 }}
                     exit={{ height: 0, opacity: 0 }}
@@ -157,7 +162,7 @@ const FAQ = () => {
             <h3 className={styles.helpTitle}>Still have questions?</h3>
             <p className={styles.helpText}>Contact our support team for personalized assistance</p>
             <motion.button 
-              className={styles.helpButton}
+              className={`${styles.helpButton} focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 dark:focus-visible:ring-blue-400 focus-visible:ring-offset-2`}
               onClick={() => window.location.href = '/contact'}
               whileHover={{ scale: 1.05 }}
               whileTap={{ scale: 0.95 }}
