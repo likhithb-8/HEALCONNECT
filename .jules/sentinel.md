@@ -32,3 +32,8 @@
 **Vulnerability:** User passwords were stored in plaintext within the `registeredUsers` array in `localStorage`, making them trivial to extract via XSS or physical access to the device.
 **Learning:** In client-side-only applications that simulate a backend using `localStorage`, developers often overlook that `localStorage` is not a secure vault. While client-side hashing doesn't prevent a malicious script from stealing the *hash* (which acts as a "password equivalent" in this architecture), it prevents the direct disclosure of the user's actual password, which is often reused across other services.
 **Prevention:** Implement one-way hashing (e.g., SHA-256 via Web Crypto API) before storing any credentials in client-side storage. Maintain a legacy fallback during the transition period to ensure existing users aren't locked out, but ensure all new registrations and password updates use the hashed format.
+
+## 2026-07-18 - [Broken Function-Level Authorization Bypass in Routing]
+**Vulnerability:** The central authentication component `AuthCheck` only verified if a user was logged in, allowing any authenticated user (e.g., a Patient) to bypass role restrictions and directly access sensitive pages (e.g., `/admin/dashboard` or `/doctor/dashboard`).
+**Learning:** Checking for standard session status is insufficient in a role-based system. Each directory namespace or component must explicitly enforce authorization checks to prevent privilege escalation or horizontal movement.
+**Prevention:** Implement automatic path-based role inference and prop-based `requiredRole` enforcement in the global router layout, redirecting unauthorized users back to their respective dashboards.
